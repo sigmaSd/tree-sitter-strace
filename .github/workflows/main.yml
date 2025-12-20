@@ -12,7 +12,6 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v3
       - uses: actions/setup-node@v3
@@ -20,3 +19,31 @@ jobs:
           node-version: latest
       - run: npm install
       - run: npm test
+
+  verify-parser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: latest
+      - run: npm install
+      - name: Generate parser from grammar
+        run: npm run generate
+      - name: Check if parser.c matches grammar.js
+        run: |
+          if ! git diff --quiet src/parser.c; then
+            echo "❌ ERROR: parser.c doesn't match grammar.js"
+            echo ""
+            echo "The parser.c file has been modified but doesn't match"
+            echo "what would be generated from grammar.js"
+            echo ""
+            echo "To fix this:"
+            echo "  1. Run 'npm run generate' locally"
+            echo "  2. Commit the updated parser.c"
+            echo ""
+            echo "This check prevents malicious code injection in parser.c"
+            git diff src/parser.c
+            exit 1
+          fi
+          echo "✅ parser.c matches grammar.js"
