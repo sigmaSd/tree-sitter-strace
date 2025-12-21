@@ -1,6 +1,6 @@
 /// <reference types="./node_modules/tree-sitter-cli/dsl.d.ts" />
 
-module.exports = grammar({
+export default grammar({
   name: "strace",
   rules: {
     source_file: ($) => repeat(seq(optional(choice($.pid, $.forkedPid)), choice($.line, $.signal, $.attach, $.exit, $.killSignal))),
